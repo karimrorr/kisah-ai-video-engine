@@ -126,7 +126,25 @@
     ▶ PUTAR GERAKAN KAMERA
   </button>
 </div>
+<!-- PANEL EXPORT VIDEO MP4 -->
+<div id="videoPanel" style="margin-top:25px;padding:18px;background:#1c2a3d;border-radius:12px;">
+  <h2 style="color:#55d6be;">🎥 EXPORT VIDEO MP4</h2>
 
+  <label for="videoDuration">Durasi video:</label>
+
+  <select id="videoDuration" style="width:100%;padding:12px;margin-top:10px;border-radius:8px;">
+    <option value="5">5 detik</option>
+    <option value="8">8 detik</option>
+    <option value="10">10 detik</option>
+    <option value="15">15 detik</option>
+  </select>
+
+  <button id="exportVideo" type="button">
+    🎬 EXPORT VIDEO MP4
+  </button>
+
+  <div id="videoMessage" style="margin-top:15px;"></div>
+</div>
     <div id="message">
       Siap membuat gambar AI.
     </div>
