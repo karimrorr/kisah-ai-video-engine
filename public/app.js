@@ -229,5 +229,83 @@ autoButton.addEventListener("click", async () => {
     button.disabled = false;
 
   }
+  // ==================================
+// CINEMATIC CAMERA MOTION ENGINE
+// ==================================
+
+const cameraButton = document.querySelector("#playCamera");
+const cameraEffect = document.querySelector("#cameraEffect");
+const cameraDuration = document.querySelector("#cameraDuration");
+
+const cameraStyle = document.createElement("style");
+
+cameraStyle.textContent = `
+@keyframes cameraZoomIn {
+  from { transform: scale(1); }
+  to { transform: scale(1.25); }
+}
+
+@keyframes cameraZoomOut {
+  from { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+
+@keyframes cameraPanLeft {
+  from { transform: translateX(5%) scale(1.15); }
+  to { transform: translateX(-5%) scale(1.15); }
+}
+
+@keyframes cameraPanRight {
+  from { transform: translateX(-5%) scale(1.15); }
+  to { transform: translateX(5%) scale(1.15); }
+}
+
+@keyframes cameraDolly {
+  from { transform: scale(1) translateY(0); }
+  to { transform: scale(1.2) translateY(-2%); }
+}
+`;
+
+document.head.appendChild(cameraStyle);
+
+if (cameraButton) {
+  cameraButton.addEventListener("click", () => {
+    const effect = cameraEffect.value;
+    const duration = Number(cameraDuration.value);
+
+    const animations = {
+      zoomIn: "cameraZoomIn",
+      zoomOut: "cameraZoomOut",
+      panLeft: "cameraPanLeft",
+      panRight: "cameraPanRight",
+      dolly: "cameraDolly"
+    };
+
+    const images = document.querySelectorAll(
+      "#scenes img, #result:not([hidden])"
+    );
+
+    if (!images.length) {
+      message.textContent =
+        "Buat gambar adegan terlebih dahulu.";
+      return;
+    }
+
+    images.forEach((image) => {
+      image.style.animation = "none";
+      image.style.transform = "none";
+
+      void image.offsetWidth;
+
+      image.style.animation =
+        animations[effect] + " " +
+        duration + "s ease-in-out infinite alternate";
+    });
+
+    message.textContent =
+      "Cinematic camera motion aktif!";
+  });
+}
+
 
 });
