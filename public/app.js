@@ -282,36 +282,15 @@ videoDownload.download = "kisah-ai-video.mp4";
 videoDownload.style.display = "inline-block";
 videoDownload.textContent = "⬇ Unduh Video MP4";
 
-      videoDownload.onclick = async () => {
-  try {
-    const fileResponse = await fetch(videoURL);
-    const blob = await fileResponse.blob();
+      videoDownload.onclick = () => {
+  videoPreview.controls = true;
+  videoPreview.setAttribute("playsinline", "");
 
-    const file = new File(
-      [blob],
-      "kisah-ai-video.mp4",
-      { type: "video/mp4" }
-    );
+  const newTab = window.open(videoURL, "_blank");
 
-    if (
-      navigator.share &&
-      navigator.canShare &&
-      navigator.canShare({ files: [file] })
-    ) {
-      await navigator.share({
-        files: [file],
-        title: "KISAH AI VIDEO"
-      });
-    } else {
-      videoMessage.textContent =
-        "Silakan buka video, lalu gunakan menu Bagikan untuk menyimpan.";
-      videoPreview.controls = true;
-      videoPreview.scrollIntoView();
-    }
-
-  } catch (error) {
+  if (!newTab) {
     videoMessage.textContent =
-      "Gagal menyimpan video: " + error.message;
+      "Tekan dan tahan video, lalu pilih Bagikan.";
   }
 };
       videoMessage.textContent =
