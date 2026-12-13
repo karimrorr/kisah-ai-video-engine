@@ -258,14 +258,26 @@ if (exportButton) {
         throw new Error("File video kosong.");
       }
 
-      const videoURL = URL.createObjectURL(videoBlob);
+      constconst videoURL = URL.createObjectURL(videoBlob);
 
-      videoPreview.src = videoURL;
-      videoPreview.style.display = "block";
+videoPreview.src = videoURL;
+videoPreview.style.display = "block";
 
-      videoDownload.href = videoURL;
-      videoDownload.style.display = "inline-block";
+videoDownload.href = videoURL;
+videoDownload.download = "kisah-ai-video.mp4";
+videoDownload.style.display = "inline-block";
+videoDownload.textContent = "⬇ Unduh Video MP4";
 
+videoDownload.onclick = async (event) => {
+  event.preventDefault();
+
+  const link = document.createElement("a");
+  link.href = videoURL;
+  link.download = "kisah-ai-video.mp4";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+};
       videoMessage.textContent =
         "Video MP4 berhasil dibuat!";
 
