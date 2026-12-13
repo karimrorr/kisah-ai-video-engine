@@ -1,4 +1,4 @@
-alert("KISAH AI JAVASCRIPT AKTIF");
+
 const button = document.querySelector("#generate");
 console.log("KISAH AI APP BERJALAN");
 const autoButton = document.querySelector("#autoScenes");
