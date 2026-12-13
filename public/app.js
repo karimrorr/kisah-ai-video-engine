@@ -21,7 +21,7 @@ button.addEventListener("click", async () => {
   result.hidden = true;
 
   try {
-    const response = await fetch("/api/image", {
+    const response = await fetch("https://kisah-ai-engine.gatoyo67.workers.dev", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt })
