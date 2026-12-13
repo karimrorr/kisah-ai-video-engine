@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KISAH AI CLOUD ENGINE</title>
+<style>
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:25px}
+.container{max-width:700px;margin:auto}
+h1{color:#55d6be}
+textarea{width:100%;height:130px;padding:12px;box-sizing:border-box;border-radius:10px}
+button{padding:13px 20px;margin-top:12px;background:#55d6be;border:0;border-radius:8px;font-weight:bold}
+#result{margin-top:20px}
+img{max-width:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>KISAH AI CLOUD ENGINE</h1>
+<p>Buat gambar adegan cerita dengan AI.</p>
+<textarea id="prompt" placeholder="Tuliskan cerita atau adegan yang ingin dibuat..."></textarea>
+<br>
+<button onclick="generate()">GENERATE IMAGE</button>
+<div id="result"></div>
+</div>
+<script>
+async function generate(){
+const prompt=document.getElementById('prompt').value.trim();
+const result=document.getElementById('result');
+if(!prompt){result.textContent='Tuliskan prompt terlebih dahulu.';return;}
+result.textContent='Sedang membuat gambar...';
+try{
+const response=await fetch('/api/image',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({prompt})
+});
+const data=await response.json();
+if(!response.ok) throw new Error(data.error||'Gagal membuat gambar');
+const img=document.createElement('img');
+img.src=data.url;
+result.replaceChildren(img);
+}catch(e){result.textContent='Gagal: '+e.message;}
+}
+</script>
+</body>
+</html>
