@@ -199,7 +199,8 @@ if (cameraButton) {
 const exportButton = document.querySelector("#exportVideo");
 const videoDuration = document.querySelector("#videoDuration");
 const videoMessage = document.querySelector("#videoMessage");
-
+const videoPreview = document.querySelector("#videoPreview");
+const videoDownload = document.querySelector("#videoDownload");
 if (exportButton) {
   exportButton.addEventListener("click", async () => {
     const images = Array.from(document.querySelectorAll("#scenes img"));
