@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>KISAH AI CLOUD ENGINE</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="mark">K</div>
+      <div>
+        <p class="eyebrow">STUDIO KREATIF BERBANTUAN AI</p>
+        <h1>KISAH AI <span>CLOUD ENGINE</span></h1>
+      </div>
+      <span class="status"><i></i> Fondasi v0.1</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">SELAMAT DATANG DI STUDIO</p>
+      <h2>Ubah ide cerita menjadi <em>adegan visual.</em></h2>
+      <p class="muted">Susun konsep adegan, lalu buat gambar konsep melalui layanan Pollinations AI setelah API key dipasang di server.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="panel editor">
+        <div class="panel-heading">
+          <div><p class="eyebrow">01 / KONSEP ADEGAN</p><h3>Bangun adegan cerita</h3></div>
+          <span class="tag">STORY LAB</span>
+        </div>
+        <label for="title">Judul cerita</label>
+        <input id="title" maxlength="90" placeholder="Contoh: Penjaga Hutan Terakhir">
+        <label for="prompt">Deskripsi adegan</label>
+        <textarea id="prompt" rows="6" maxlength="1200" placeholder="Contoh: Seorang penjelajah berdiri di hutan bercahaya saat matahari terbit, sinematik, detail tinggi..."></textarea>
+        <div class="controls">
+          <label class="select-label" for="ratio">Rasio gambar</label>
+          <select id="ratio">
+            <option value="landscape">Lanskap (konsep)</option>
+            <option value="portrait">Potret (konsep)</option>
+            <option value="square">Persegi (konsep)</option>
+          </select>
+        </div>
+        <button id="generate" class="primary">✦ Buat gambar adegan</button>
+        <p id="message" class="message" role="status">API gambar memerlukan API key yang dipasang dengan aman di server.</p>
+      </div>
+
+      <div class="panel preview">
+        <div class="panel-heading">
+          <div><p class="eyebrow">02 / PRATINJAU</p><h3>Kanvas adegan</h3></div>
+          <span class="tag">PREVIEW</span>
+        </div>
+        <div id="canvas" class="canvas">
+          <div class="placeholder">
+            <div class="spark">✧</div>
+            <strong>Gambar adegan akan tampil di sini</strong>
+            <span>Isi deskripsi, lalu tekan tombol buat gambar.</span>
+          </div>
+          <img id="result" alt="Hasil gambar adegan" hidden>
+        </div>
+        <a id="download" class="download" hidden download="kisah-ai-adegan.jpg">Unduh gambar</a>
+      </div>
+    </section>
+
+    <section class="panel roadmap">
+      <p class="eyebrow">03 / TAHAP PENGEMBANGAN</p>
+      <h3>Perjalanan mesin kreatif</h3>
+      <div class="steps">
+        <div class="step active"><b>01</b><span>Dashboard & konsep adegan</span><small>Fondasi tersedia</small></div>
+        <div class="step"><b>02</b><span>Generasi gambar AI</span><small>Aktif setelah API key dipasang</small></div>
+        <div class="step"><b>03</b><span>Storyboard & gerak kamera</span><small>Pengembangan berikutnya</small></div>
+        <div class="step"><b>04</b><span>Video MP4 & ekspor</span><small>Belum diimplementasikan</small></div>
+      </div>
+    </section>
+
+    <footer>© KISAH AI CLOUD ENGINE · Proyek awal untuk pengembangan bertahap</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

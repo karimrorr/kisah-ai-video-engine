@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: kisah-ai-video-engine
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: POLLINATIONS_IMAGE_MODEL
+        value: black-forest-labs/flux.1-schnell
+      - key: POLLINATIONS_API_KEY
+        sync: false
