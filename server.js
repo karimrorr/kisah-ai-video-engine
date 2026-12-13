@@ -79,26 +79,28 @@ app.post("/api/video", async (req, res) => {
 
     files.forEach((_, i) => {
       const frameCount = Math.round(sceneDuration * 25);
+      const lastFrame = Math.max(frameCount - 1, 1);
 
-      let zoom = "1+0.15*on/50";
+      let zoom = `1+0.15*on/${lastFrame}`;
       let x = "iw/2-(iw/zoom/2)";
       let y = "ih/2-(ih/zoom/2)";
 
       if (camera === "zoom-out") {
-        zoom = "1.15-0.15*on/50";
+        zoom = `1.15-0.15*on/${lastFrame}`;
       } else if (camera === "pan-left") {
         zoom = "1.12";
-        x = "(iw-iw/zoom)*on/50";
+        x = `(iw-iw/zoom)*on/${lastFrame}`;
       } else if (camera === "pan-right") {
         zoom = "1.12";
-        x = "(iw-iw/zoom)*(1-on/50)";
+        x = `(iw-iw/zoom)*(1-on/${lastFrame})`;
       }
 
       filters.push(
-        `[${i}:v]scale=1600:900,` +
+        `[${i}:v]scale=1600:900:force_original_aspect_ratio=increase,` +
+        `crop=1600:900,` +
         `zoompan=z='${zoom}':` +
         `x='${x}':y='${y}':` +
-        `d=${frameCount}:s=1280x720:fps=25,` +
+        `d=1:s=1280x720:fps=25,` +
         `setsar=1,format=yuv420p[v${i}]`
       );
     });
