@@ -1,15 +1,23 @@
-{"name": "kisah-ai-video-engine",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Fondasi website pembuat adegan cerita berbantuan AI",
-  "type": "module",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "express": "^4.21.2"
-  }
-}
+const express = require("express");
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 8080;
+
+app.use(express.json());
+
+const publicPath = path.join(__dirname, "public");
+
+app.use(express.static(publicPath));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(publicPath, "index.html"));
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`KISAH AI CLOUD ENGINE berjalan pada port ${PORT}`);
+});
