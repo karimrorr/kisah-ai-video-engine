@@ -243,17 +243,20 @@ if (exportButton) {
       }
 
       const videoBlob = await response.blob();
-      const videoURL = URL.createObjectURL(videoBlob);
 
-      const link = document.createElement("a");
-      link.href = videoURL;
-      link.download = "kisah-ai-video.mp4";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+if (videoBlob.size === 0) {
+  throw new Error("File video kosong.");
+}
 
-      videoMessage.textContent = "Video MP4 berhasil dibuat!";
-    } catch (error) {
+const videoURL = URL.createObjectURL(videoBlob);
+
+videoPreview.src = videoURL;
+videoPreview.style.display = "block";
+
+videoDownload.href = videoURL;
+videoDownload.style.display = "block";
+
+videoMessage.textContent = "Video MP4 berhasil dibuat! Putar video di bawah ini.";
       videoMessage.textContent = "Gagal: " + error.message;
     } finally {
       exportButton.disabled = false;
