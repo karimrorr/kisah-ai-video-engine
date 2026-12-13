@@ -306,6 +306,72 @@ if (cameraButton) {
       "Cinematic camera motion aktif!";
   });
 }
+// ==================================
+// EXPORT VIDEO MP4
+// ==================================
 
+const exportButton = document.querySelector("#exportVideo");
+const videoDuration = document.querySelector("#videoDuration");
+const videoMessage = document.querySelector("#videoMessage");
 
-});
+if (exportButton) {
+  exportButton.addEventListener("click", async () => {
+    const images = Array.from(
+      document.querySelectorAll("#scenes img")
+    );
+
+    if (images.length === 0) {
+      videoMessage.textContent = "Buat 4 adegan terlebih dahulu.";
+      return;
+    }
+
+    exportButton.disabled = true;
+    videoMessage.textContent = "Sedang membuat video MP4...";
+
+    try {
+      const imageData = await Promise.all(
+        images.map(async (img) => {
+          const response = await fetch(img.src);
+          const blob = await response.blob();
+
+          return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        })
+      );
+
+      const response = await fetch("/api/video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          images: imageData,
+          duration: Number(videoDuration.value)
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Gagal membuat video.");
+      }
+
+      const videoBlob = await response.blob();
+      const videoURL = URL.createObjectURL(videoBlob);
+
+      const link = document.createElement("a");
+      link.href = videoURL;
+      link.download = "kisah-ai-video.mp4";
+      link.click();
+
+      videoMessage.textContent = "Video MP4 berhasil dibuat!";
+    } catch (error) {
+      videoMessage.textContent = "Gagal: " + error.message;
+    } finally {
+      exportButton.disabled = false;
+    }
+  });
+}
