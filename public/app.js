@@ -231,10 +231,19 @@ if (exportButton) {
       const response = await fetch("/api/video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          images: imageData,
-          duration: Number(videoDuration.value)
-        })
+const cameraMap = {
+  zoomIn: "zoom",
+  zoomOut: "zoom-out",
+  panLeft: "pan-left",
+  panRight: "pan-right",
+  dolly: "zoom"
+};
+
+body: JSON.stringify({
+  images: imageData,
+  duration: Number(videoDuration.value),
+  camera: cameraMap[cameraEffect.value] || "zoom"
+})
       });
 
       if (!response.ok) {
