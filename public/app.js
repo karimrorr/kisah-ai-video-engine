@@ -282,15 +282,36 @@ videoDownload.download = "kisah-ai-video.mp4";
 videoDownload.style.display = "inline-block";
 videoDownload.textContent = "⬇ Unduh Video MP4";
 
-videoDownload.onclick = async (event) => {
+      videoDownload.onclick = async (event) => {
   event.preventDefault();
 
-  const link = document.createElement("a");
-  link.href = videoURL;
-  link.download = "kisah-ai-video.mp4";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  try {
+    const response = await fetch(videoURL);
+    const blob = await response.blob();
+
+    const file = new File(
+      [blob],
+      "kisah-ai-video.mp4",
+      { type: "video/mp4" }
+    );
+
+    if (navigator.share && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Video KISAH AI"
+      });
+    } else {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "kisah-ai-video.mp4";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+  } catch (error) {
+    videoMessage.textContent =
+      "Unduh dibatalkan atau gagal: " + error.message;
+  }
 };
       videoMessage.textContent =
         "Video MP4 berhasil dibuat!";
