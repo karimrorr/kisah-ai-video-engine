@@ -1,238 +1,138 @@
 const button = document.querySelector("#generate");
-
 const autoButton = document.querySelector("#autoScenes");
-
 const promptInput = document.querySelector("#prompt");
-
 const titleInput = document.querySelector("#title");
-
 const message = document.querySelector("#message");
-
 const result = document.querySelector("#result");
-
 const download = document.querySelector("#download");
-
 const scenesContainer = document.querySelector("#scenes");
 
-const WORKER_URL =
-
-  "https://kisah-ai-engine.gatoyo67.workers.dev";
+const WORKER_URL = "https://kisah-ai-engine.gatoyo67.workers.dev";
 
 function createFilename(text) {
-
   return (text || "kisah-ai")
-
     .toLowerCase()
-
     .replace(/[^a-z0-9]+/g, "-")
-
     .replace(/^-|-$/g, "");
-
 }
 
 async function generateImage(prompt) {
-
   const response = await fetch(WORKER_URL, {
-
     method: "POST",
-
-    headers: {
-
-      "Content-Type": "application/json"
-
-    },
-
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ prompt })
-
   });
 
   if (!response.ok) {
-
     throw new Error(await response.text());
-
   }
 
-  const contentType =
-
-    response.headers.get("content-type") || "";
+  const contentType = response.headers.get("content-type") || "";
 
   if (!contentType.startsWith("image/")) {
-
     throw new Error("Server tidak mengirim gambar.");
-
   }
 
   const blob = await response.blob();
 
   if (!blob.size) {
-
     throw new Error("Gambar kosong.");
-
   }
 
   return URL.createObjectURL(blob);
-
 }
 
 // GENERATE SATU GAMBAR
-
 button.addEventListener("click", async () => {
-
   const prompt = promptInput.value.trim();
 
   if (!prompt) {
-
     message.textContent = "Tulis deskripsi terlebih dahulu.";
-
     return;
-
   }
 
   button.disabled = true;
-
   message.textContent = "Sedang membuat gambar...";
-
   download.hidden = true;
-
   result.hidden = true;
 
   try {
-
     const imageURL = await generateImage(prompt);
 
     result.src = imageURL;
-
     result.hidden = false;
-
     download.href = imageURL;
-
-    download.download =
-
-      createFilename(titleInput.value) + ".jpg";
-
+    download.download = createFilename(titleInput.value) + ".jpg";
     download.hidden = false;
 
     message.textContent = "Gambar berhasil dibuat!";
-
   } catch (error) {
-
     message.textContent = "Gagal: " + error.message;
-
   } finally {
-
     button.disabled = false;
-
   }
-
 });
 
-// MEMBUAT EMPAT ADEGAN
-
+// GENERATE EMPAT ADEGAN
 autoButton.addEventListener("click", async () => {
-
   const story = promptInput.value.trim();
 
   if (!story) {
-
     message.textContent = "Tuliskan cerita terlebih dahulu.";
-
     return;
-
   }
 
   autoButton.disabled = true;
-
   button.disabled = true;
-
   scenesContainer.replaceChildren();
 
   const scenePrompts = [
-
     "Opening scene: Establish the main characters and location. " + story,
-
     "Second scene: Show the beginning of the main adventure. " + story,
-
     "Third scene: Show the most exciting event in the story. " + story,
-
     "Final scene: Show a beautiful and satisfying ending. " + story
-
   ];
 
   try {
-
     for (let i = 0; i < scenePrompts.length; i++) {
+      message.textContent = "Membuat gambar adegan " + (i + 1) + " dari 4...";
 
-      message.textContent =
-
-        "Membuat gambar adegan " + (i + 1) + " dari 4...";
-
-      const imageURL =
-
-        await generateImage(scenePrompts[i]);
+      const imageURL = await generateImage(scenePrompts[i]);
 
       const card = document.createElement("div");
-
       card.style.marginTop = "24px";
 
       const heading = document.createElement("h3");
-
       heading.textContent = "Adegan " + (i + 1);
 
       const image = document.createElement("img");
-
       image.src = imageURL;
-
       image.alt = "Gambar adegan " + (i + 1);
-
       image.style.maxWidth = "100%";
-
       image.style.borderRadius = "12px";
 
       const link = document.createElement("a");
-
       link.href = imageURL;
-
-      link.download =
-
-        createFilename(titleInput.value) +
-
-        "-adegan-" + (i + 1) + ".jpg";
-
+      link.download = createFilename(titleInput.value) + "-adegan-" + (i + 1) + ".jpg";
       link.textContent = "Unduh adegan " + (i + 1);
-
       link.style.display = "block";
-
       link.style.color = "#55d6be";
-
       link.style.marginTop = "10px";
 
       card.append(heading, image, link);
-
       scenesContainer.appendChild(card);
-
     }
 
-    message.textContent =
-
-      "Berhasil! Keempat gambar adegan sudah dibuat.";
-
+    message.textContent = "Berhasil! Keempat gambar adegan sudah dibuat.";
   } catch (error) {
-
-    message.textContent =
-
-      "Gagal membuat adegan: " + error.message;
-
+    message.textContent = "Gagal membuat adegan: " + error.message;
   } finally {
-
     autoButton.disabled = false;
-
     button.disabled = false;
-
   }
-  // ==================================
-// CINEMATIC CAMERA MOTION ENGINE
-// ==================================
+});
 
+// CINEMATIC CAMERA MOTION
 const cameraButton = document.querySelector("#playCamera");
 const cameraEffect = document.querySelector("#cameraEffect");
 const cameraDuration = document.querySelector("#cameraDuration");
@@ -244,22 +144,18 @@ cameraStyle.textContent = `
   from { transform: scale(1); }
   to { transform: scale(1.25); }
 }
-
 @keyframes cameraZoomOut {
   from { transform: scale(1.25); }
   to { transform: scale(1); }
 }
-
 @keyframes cameraPanLeft {
   from { transform: translateX(5%) scale(1.15); }
   to { transform: translateX(-5%) scale(1.15); }
 }
-
 @keyframes cameraPanRight {
   from { transform: translateX(-5%) scale(1.15); }
   to { transform: translateX(5%) scale(1.15); }
 }
-
 @keyframes cameraDolly {
   from { transform: scale(1) translateY(0); }
   to { transform: scale(1.2) translateY(-2%); }
@@ -281,44 +177,32 @@ if (cameraButton) {
       dolly: "cameraDolly"
     };
 
-    const images = document.querySelectorAll(
-      "#scenes img, #result:not([hidden])"
-    );
+    const images = document.querySelectorAll("#scenes img, #result:not([hidden])");
 
     if (!images.length) {
-      message.textContent =
-        "Buat gambar adegan terlebih dahulu.";
+      message.textContent = "Buat gambar adegan terlebih dahulu.";
       return;
     }
 
     images.forEach((image) => {
       image.style.animation = "none";
       image.style.transform = "none";
-
       void image.offsetWidth;
-
-      image.style.animation =
-        animations[effect] + " " +
-        duration + "s ease-in-out infinite alternate";
+      image.style.animation = animations[effect] + " " + duration + "s ease-in-out infinite alternate";
     });
 
-    message.textContent =
-      "Cinematic camera motion aktif!";
+    message.textContent = "Cinematic camera motion aktif!";
   });
 }
-// ==================================
-// EXPORT VIDEO MP4
-// ==================================
 
+// EXPORT VIDEO MP4
 const exportButton = document.querySelector("#exportVideo");
 const videoDuration = document.querySelector("#videoDuration");
 const videoMessage = document.querySelector("#videoMessage");
 
 if (exportButton) {
   exportButton.addEventListener("click", async () => {
-    const images = Array.from(
-      document.querySelectorAll("#scenes img")
-    );
+    const images = Array.from(document.querySelectorAll("#scenes img"));
 
     if (images.length === 0) {
       videoMessage.textContent = "Buat 4 adegan terlebih dahulu.";
@@ -345,9 +229,7 @@ if (exportButton) {
 
       const response = await fetch("/api/video", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           images: imageData,
           duration: Number(videoDuration.value)
@@ -365,7 +247,9 @@ if (exportButton) {
       const link = document.createElement("a");
       link.href = videoURL;
       link.download = "kisah-ai-video.mp4";
+      document.body.appendChild(link);
       link.click();
+      link.remove();
 
       videoMessage.textContent = "Video MP4 berhasil dibuat!";
     } catch (error) {
