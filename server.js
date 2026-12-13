@@ -23,7 +23,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.post("/api/video", async (req, res) => {
-  const { images, duration = 5 } = req.body;
+  const { images, duration = 5, camera = "zoom" } = req.body;
 
   if (!Array.isArray(images) || images.length < 1 || images.length > 4) {
     return res.status(400).json({
@@ -71,20 +71,43 @@ app.post("/api/video", async (req, res) => {
     const output = path.join(folder, "movie.mp4");
 
     const args = ["-y"];
+    const filters = [];
 
     for (const file of files) {
-      args.push(
-        "-loop", "1",
-        "-t", String(sceneDuration),
-        "-i", file
-      );
+      args.push("-loop", "1", "-t", String(sceneDuration), "-i", file);
     }
 
-    const filters = files.map((_, i) =>
-      `[${i}:v]scale=1280:720:force_original_aspect_ratio=decrease,` +
-      `pad=1280:720:(ow-iw)/2:(oh-ih)/2,` +
-      `setsar=1,fps=25,format=yuv420p[v${i}]`
-    );
+    files.forEach((_, i) => {
+      let movement;
+
+      if (camera === "zoom-out") {
+        movement = "1.15-0.15*on/frames";
+      } else if (camera === "pan-left") {
+        movement = "1.12";
+      } else if (camera === "pan-right") {
+        movement = "1.12";
+      } else {
+        movement = "1+0.15*on/frames";
+      }
+
+      let position = "iw/2-(iw/zoom/2)";
+
+      if (camera === "pan-left") {
+        position = "iw/2-(iw/zoom/2)+0.12*iw*on/frames";
+      } else if (camera === "pan-right") {
+        position = "iw/2-(iw/zoom/2)-0.12*iw*on/frames";
+      }
+
+      filters.push(
+        `[${i}:v]scale=1600:900,` +
+        `zoompan=z='${movement}':` +
+        `x='${position}':` +
+        `y='ih/2-(ih/zoom/2)':` +
+        `d=${Math.round(sceneDuration * 25)}:` +
+        `s=1280x720:fps=25,` +
+        `setsar=1,format=yuv420p[v${i}]`
+      );
+    });
 
     const inputs = files.map((_, i) => `[v${i}]`).join("");
 
@@ -102,9 +125,9 @@ app.post("/api/video", async (req, res) => {
       output
     );
 
-    await run("ffmpeg", args);
+    await run("ffmpeg", args, { maxBuffer: 10 * 1024 * 1024 });
 
-    if (!fs.existsSync(output)) {
+    if (!fs.existsSync(output) || fs.statSync(output).size === 0) {
       throw new Error("File video tidak berhasil dibuat.");
     }
 
@@ -118,7 +141,6 @@ app.post("/api/video", async (req, res) => {
 
   } catch (error) {
     fs.rmSync(folder, { recursive: true, force: true });
-
     console.error("Kesalahan ekspor video:", error);
 
     if (!res.headersSent) {
@@ -130,7 +152,5 @@ app.post("/api/video", async (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `KISAH AI CLOUD ENGINE berjalan pada port ${PORT}`
-  );
+  console.log(`KISAH AI CLOUD ENGINE berjalan pada port ${PORT}`);
 });
