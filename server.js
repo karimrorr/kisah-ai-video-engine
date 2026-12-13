@@ -78,38 +78,30 @@ app.post("/api/video", async (req, res) => {
     }
 
     files.forEach((_, i) => {
-      let movement;
+      const frameCount = Math.round(sceneDuration * 25);
+
+      let zoom = "1+0.15*on/50";
+      let x = "iw/2-(iw/zoom/2)";
+      let y = "ih/2-(ih/zoom/2)";
 
       if (camera === "zoom-out") {
-        movement = "1.15-0.15*on/frames";
+        zoom = "1.15-0.15*on/50";
       } else if (camera === "pan-left") {
-        movement = "1.12";
+        zoom = "1.12";
+        x = "(iw-iw/zoom)*on/50";
       } else if (camera === "pan-right") {
-        movement = "1.12";
-      } else {
-        movement = "1+0.15*on/frames";
-      }
-
-      let position = "iw/2-(iw/zoom/2)";
-
-      if (camera === "pan-left") {
-        position = "iw/2-(iw/zoom/2)+0.12*iw*on/frames";
-      } else if (camera === "pan-right") {
-        position = "iw/2-(iw/zoom/2)-0.12*iw*on/frames";
+        zoom = "1.12";
+        x = "(iw-iw/zoom)*(1-on/50)";
       }
 
       filters.push(
         `[${i}:v]scale=1600:900,` +
-        `zoompan=z='${movement}':` +
-        `x='${position}':` +
-        `y='ih/2-(ih/zoom/2)':` +
-        `d=${Math.round(sceneDuration * 25)}:` +
-        `s=1280x720:fps=25,` +
+        `zoompan=z='${zoom}':` +
+        `x='${x}':y='${y}':` +
+        `d=${frameCount}:s=1280x720:fps=25,` +
         `setsar=1,format=yuv420p[v${i}]`
       );
     });
-
-    const inputs = files.map((_, i) => `[v${i}]`).join("");
 
     filters.push(
       `${inputs}concat=n=${files.length}:v=1:a=0[outv]`
