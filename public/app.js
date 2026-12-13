@@ -1,5 +1,7 @@
 const button = document.querySelector("#generate");
+console.log("KISAH AI APP BERJALAN");
 const autoButton = document.querySelector("#autoScenes");
+console.log("TOMBOL 4 ADEGAN:", autoButton);
 const promptInput = document.querySelector("#prompt");
 const titleInput = document.querySelector("#title");
 const message = document.querySelector("#message");
