@@ -98,6 +98,35 @@
 </button>
 
 <div id="scenes"></div>
+    
+<div id="cameraPanel" style="margin-top:25px;padding:18px;background:#1c2a3d;border-radius:12px;">
+  <h2 style="color:#55d6be;">🎬 CINEMATIC CAMERA MOTION</h2>
+
+  <label for="cameraEffect">Pilih gerakan kamera:</label>
+
+  <select id="cameraEffect" style="width:100%;padding:12px;margin-top:10px;border-radius:8px;">
+    <option value="zoomIn">Zoom In</option>
+    <option value="zoomOut">Zoom Out</option>
+    <option value="panLeft">Pan Left</option>
+    <option value="panRight">Pan Right</option>
+    <option value="dolly">Dolly Motion</option>
+  </select>
+
+  <label for="cameraDuration" style="display:block;margin-top:15px;">
+    Durasi animasi
+  </label>
+
+  <select id="cameraDuration" style="width:100%;padding:12px;margin-top:10px;border-radius:8px;">
+    <option value="5">5 detik</option>
+    <option value="8">8 detik</option>
+    <option value="10">10 detik</option>
+  </select>
+
+  <button id="playCamera" type="button">
+    ▶ PUTAR GERAKAN KAMERA
+  </button>
+</div>
+
     <div id="message">
       Siap membuat gambar AI.
     </div>
