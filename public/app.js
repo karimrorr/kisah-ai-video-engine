@@ -1,70 +1,80 @@
-const button = document.querySelector("#generate");
-const promptInput = document.querySelector("#prompt");
-const titleInput = document.querySelector("#title");
-const message = document.querySelector("#message");
-const result = document.querySelector("#result");
-const download = document.querySelector("#download");
-
-const WORKER_URL =
-  "https://kisah-ai-engine.gatoyo67.workers.dev";
-
-button.addEventListener("click", async () => {
-  const prompt = promptInput.value.trim();
-
-  if (!prompt) {
-    message.textContent = "Tulis cerita terlebih dahulu.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Membuat adegan...";
-  message.textContent = "Menyiapkan gambar...";
-  result.hidden = true;
-  download.hidden = true;
-
-  try {
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ prompt })
-    });
-
-    if (!response.ok) {
-      throw new Error(await response.text());
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KISAH AI CLOUD ENGINE</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
     }
-
-    const contentType =
-      response.headers.get("content-type") || "";
-
-    if (!contentType.startsWith("image/")) {
-      throw new Error("Server tidak mengirim gambar.");
+    .container {
+      max-width: 700px;
+      margin: auto;
     }
+    h1 { color: #55d6be; }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    textarea { height: 130px; }
+    button {
+      padding: 13px 20px;
+      margin-top: 12px;
+      background: #55d6be;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    #message { margin-top: 18px; }
+    #result {
+      max-width: 100%;
+      margin-top: 20px;
+      border-radius: 12px;
+    }
+    #download {
+      display: block;
+      margin-top: 15px;
+      color: #55d6be;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>KISAH AI CLOUD ENGINE</h1>
+    <p>Buat gambar adegan cerita dengan AI.</p>
 
-    const blob = await response.blob();
-    const imageURL = URL.createObjectURL(blob);
+    <input
+      id="title"
+      type="text"
+      placeholder="Judul gambar"
+    >
 
-    result.src = imageURL;
-    result.hidden = false;
+    <textarea
+      id="prompt"
+      placeholder="Tuliskan cerita atau adegan yang ingin dibuat..."
+    ></textarea>
 
-    const filename = (
-      titleInput.value.trim() || "kisah-ai"
-    )
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, "-");
+    <button id="generate">✦ Buat gambar adegan</button>
 
-    download.href = imageURL;
-    download.download = filename + ".jpg";
-    download.hidden = false;
+    <div id="message">Siap membuat gambar AI.</div>
 
-    message.textContent =
-      "Berhasil! Gambar adegan pertama sudah dibuat.";
+    <img id="result" hidden alt="Hasil gambar AI">
 
-  } catch (error) {
-    message.textContent = "Gagal: " + error.message;
-  }
+    <a id="download" hidden download="kisah-ai.jpg">
+      Unduh gambar
+    </a>
+  </div>
 
-  button.disabled = false;
-  button.textContent = "✦ Buat gambar adegan";
-});
+  <script src="/app.js"></script>
+</body>
+</html>
