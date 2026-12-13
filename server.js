@@ -104,7 +104,7 @@ app.post("/api/video", async (req, res) => {
         `setsar=1,format=yuv420p[v${i}]`
       );
     });
-
+const inputs = files.map((_, i) => `[v${i}]`).join("");
     filters.push(
       `${inputs}concat=n=${files.length}:v=1:a=0[outv]`
     );
