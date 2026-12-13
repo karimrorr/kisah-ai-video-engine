@@ -1,80 +1,233 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KISAH AI CLOUD ENGINE</title>
-  <style>
-    body {
-      margin: 0;
-      padding: 25px;
-      background: #101827;
-      color: white;
-      font-family: Arial, sans-serif;
+const button = document.querySelector("#generate");
+
+const autoButton = document.querySelector("#autoScenes");
+
+const promptInput = document.querySelector("#prompt");
+
+const titleInput = document.querySelector("#title");
+
+const message = document.querySelector("#message");
+
+const result = document.querySelector("#result");
+
+const download = document.querySelector("#download");
+
+const scenesContainer = document.querySelector("#scenes");
+
+const WORKER_URL =
+
+  "https://kisah-ai-engine.gatoyo67.workers.dev";
+
+function createFilename(text) {
+
+  return (text || "kisah-ai")
+
+    .toLowerCase()
+
+    .replace(/[^a-z0-9]+/g, "-")
+
+    .replace(/^-|-$/g, "");
+
+}
+
+async function generateImage(prompt) {
+
+  const response = await fetch(WORKER_URL, {
+
+    method: "POST",
+
+    headers: {
+
+      "Content-Type": "application/json"
+
+    },
+
+    body: JSON.stringify({ prompt })
+
+  });
+
+  if (!response.ok) {
+
+    throw new Error(await response.text());
+
+  }
+
+  const contentType =
+
+    response.headers.get("content-type") || "";
+
+  if (!contentType.startsWith("image/")) {
+
+    throw new Error("Server tidak mengirim gambar.");
+
+  }
+
+  const blob = await response.blob();
+
+  if (!blob.size) {
+
+    throw new Error("Gambar kosong.");
+
+  }
+
+  return URL.createObjectURL(blob);
+
+}
+
+// GENERATE SATU GAMBAR
+
+button.addEventListener("click", async () => {
+
+  const prompt = promptInput.value.trim();
+
+  if (!prompt) {
+
+    message.textContent = "Tulis deskripsi terlebih dahulu.";
+
+    return;
+
+  }
+
+  button.disabled = true;
+
+  message.textContent = "Sedang membuat gambar...";
+
+  download.hidden = true;
+
+  result.hidden = true;
+
+  try {
+
+    const imageURL = await generateImage(prompt);
+
+    result.src = imageURL;
+
+    result.hidden = false;
+
+    download.href = imageURL;
+
+    download.download =
+
+      createFilename(titleInput.value) + ".jpg";
+
+    download.hidden = false;
+
+    message.textContent = "Gambar berhasil dibuat!";
+
+  } catch (error) {
+
+    message.textContent = "Gagal: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+});
+
+// MEMBUAT EMPAT ADEGAN
+
+autoButton.addEventListener("click", async () => {
+
+  const story = promptInput.value.trim();
+
+  if (!story) {
+
+    message.textContent = "Tuliskan cerita terlebih dahulu.";
+
+    return;
+
+  }
+
+  autoButton.disabled = true;
+
+  button.disabled = true;
+
+  scenesContainer.replaceChildren();
+
+  const scenePrompts = [
+
+    "Opening scene: Establish the main characters and location. " + story,
+
+    "Second scene: Show the beginning of the main adventure. " + story,
+
+    "Third scene: Show the most exciting event in the story. " + story,
+
+    "Final scene: Show a beautiful and satisfying ending. " + story
+
+  ];
+
+  try {
+
+    for (let i = 0; i < scenePrompts.length; i++) {
+
+      message.textContent =
+
+        "Membuat gambar adegan " + (i + 1) + " dari 4...";
+
+      const imageURL =
+
+        await generateImage(scenePrompts[i]);
+
+      const card = document.createElement("div");
+
+      card.style.marginTop = "24px";
+
+      const heading = document.createElement("h3");
+
+      heading.textContent = "Adegan " + (i + 1);
+
+      const image = document.createElement("img");
+
+      image.src = imageURL;
+
+      image.alt = "Gambar adegan " + (i + 1);
+
+      image.style.maxWidth = "100%";
+
+      image.style.borderRadius = "12px";
+
+      const link = document.createElement("a");
+
+      link.href = imageURL;
+
+      link.download =
+
+        createFilename(titleInput.value) +
+
+        "-adegan-" + (i + 1) + ".jpg";
+
+      link.textContent = "Unduh adegan " + (i + 1);
+
+      link.style.display = "block";
+
+      link.style.color = "#55d6be";
+
+      link.style.marginTop = "10px";
+
+      card.append(heading, image, link);
+
+      scenesContainer.appendChild(card);
+
     }
-    .container {
-      max-width: 700px;
-      margin: auto;
-    }
-    h1 { color: #55d6be; }
-    input, textarea {
-      width: 100%;
-      padding: 12px;
-      margin: 8px 0;
-      box-sizing: border-box;
-      border: 0;
-      border-radius: 10px;
-      font-size: 16px;
-    }
-    textarea { height: 130px; }
-    button {
-      padding: 13px 20px;
-      margin-top: 12px;
-      background: #55d6be;
-      border: 0;
-      border-radius: 8px;
-      font-weight: bold;
-    }
-    #message { margin-top: 18px; }
-    #result {
-      max-width: 100%;
-      margin-top: 20px;
-      border-radius: 12px;
-    }
-    #download {
-      display: block;
-      margin-top: 15px;
-      color: #55d6be;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>KISAH AI CLOUD ENGINE</h1>
-    <p>Buat gambar adegan cerita dengan AI.</p>
 
-    <input
-      id="title"
-      type="text"
-      placeholder="Judul gambar"
-    >
+    message.textContent =
 
-    <textarea
-      id="prompt"
-      placeholder="Tuliskan cerita atau adegan yang ingin dibuat..."
-    ></textarea>
+      "Berhasil! Keempat gambar adegan sudah dibuat.";
 
-    <button id="generate">✦ Buat gambar adegan</button>
+  } catch (error) {
 
-    <div id="message">Siap membuat gambar AI.</div>
+    message.textContent =
 
-    <img id="result" hidden alt="Hasil gambar AI">
+      "Gagal membuat adegan: " + error.message;
 
-    <a id="download" hidden download="kisah-ai.jpg">
-      Unduh gambar
-    </a>
-  </div>
+  } finally {
 
-  <script src="/app.js"></script>
-</body>
-</html>
+    autoButton.disabled = false;
+
+    button.disabled = false;
+
+  }
+
+});
