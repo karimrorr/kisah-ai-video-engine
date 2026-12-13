@@ -228,29 +228,29 @@ if (exportButton) {
         })
       );
 
+
+      const cameraMap = {
+        zoomIn: "zoom",
+        zoomOut: "zoom-out",
+        panLeft: "pan-left",
+        panRight: "pan-right",
+        dolly: "zoom"
+      };
+
       const response = await fetch("/api/video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-const cameraMap = {
-  zoomIn: "zoom",
-  zoomOut: "zoom-out",
-  panLeft: "pan-left",
-  panRight: "pan-right",
-  dolly: "zoom"
-};
-
-body: JSON.stringify({
-  images: imageData,
-  duration: Number(videoDuration.value),
-  camera: cameraMap[cameraEffect.value] || "zoom"
-})
+        body: JSON.stringify({
+          images: imageData,
+          duration: Number(videoDuration.value),
+          camera: cameraMap[cameraEffect.value] || "zoom"
+        })
       });
 
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.error || "Gagal membuat video.");
       }
-
 
       const videoBlob = await response.blob();
 
@@ -267,7 +267,7 @@ body: JSON.stringify({
       videoDownload.style.display = "inline-block";
 
       videoMessage.textContent =
-        "Video MP4 berhasil dibuat! Putar video di bawah ini.";
+        "Video MP4 berhasil dibuat!";
 
     } catch (error) {
       videoMessage.textContent = "Gagal: " + error.message;
