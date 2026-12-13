@@ -283,15 +283,9 @@ videoDownload.style.display = "inline-block";
 videoDownload.textContent = "⬇ Unduh Video MP4";
 
       videoDownload.onclick = () => {
-  videoPreview.controls = true;
-  videoPreview.setAttribute("playsinline", "");
-
-  const newTab = window.open(videoURL, "_blank");
-
-  if (!newTab) {
-    videoMessage.textContent =
-      "Tekan dan tahan video, lalu pilih Bagikan.";
-  }
+  videoDownload.href = videoURL;
+  videoDownload.download = "kisah-ai-video.mp4";
+  window.location.href = videoURL;
 };
       videoMessage.textContent =
         "Video MP4 berhasil dibuat!";
