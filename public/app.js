@@ -242,21 +242,25 @@ if (exportButton) {
         throw new Error(error.error || "Gagal membuat video.");
       }
 
+
       const videoBlob = await response.blob();
 
-if (videoBlob.size === 0) {
-  throw new Error("File video kosong.");
-}
+      if (videoBlob.size === 0) {
+        throw new Error("File video kosong.");
+      }
 
-const videoURL = URL.createObjectURL(videoBlob);
+      const videoURL = URL.createObjectURL(videoBlob);
 
-videoPreview.src = videoURL;
-videoPreview.style.display = "block";
+      videoPreview.src = videoURL;
+      videoPreview.style.display = "block";
 
-videoDownload.href = videoURL;
-videoDownload.style.display = "block";
+      videoDownload.href = videoURL;
+      videoDownload.style.display = "inline-block";
 
-videoMessage.textContent = "Video MP4 berhasil dibuat! Putar video di bawah ini.";
+      videoMessage.textContent =
+        "Video MP4 berhasil dibuat! Putar video di bawah ini.";
+
+    } catch (error) {
       videoMessage.textContent = "Gagal: " + error.message;
     } finally {
       exportButton.disabled = false;
