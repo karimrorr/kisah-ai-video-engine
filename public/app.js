@@ -282,12 +282,10 @@ videoDownload.download = "kisah-ai-video.mp4";
 videoDownload.style.display = "inline-block";
 videoDownload.textContent = "⬇ Unduh Video MP4";
 
-      videoDownload.onclick = async (event) => {
-  event.preventDefault();
-
+      videoDownload.onclick = async () => {
   try {
-    const response = await fetch(videoURL);
-    const blob = await response.blob();
+    const fileResponse = await fetch(videoURL);
+    const blob = await fileResponse.blob();
 
     const file = new File(
       [blob],
@@ -295,22 +293,25 @@ videoDownload.textContent = "⬇ Unduh Video MP4";
       { type: "video/mp4" }
     );
 
-    if (navigator.share && navigator.canShare({ files: [file] })) {
+    if (
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({ files: [file] })
+    ) {
       await navigator.share({
         files: [file],
-        title: "Video KISAH AI"
+        title: "KISAH AI VIDEO"
       });
     } else {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "kisah-ai-video.mp4";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      videoMessage.textContent =
+        "Silakan buka video, lalu gunakan menu Bagikan untuk menyimpan.";
+      videoPreview.controls = true;
+      videoPreview.scrollIntoView();
     }
+
   } catch (error) {
     videoMessage.textContent =
-      "Unduh dibatalkan atau gagal: " + error.message;
+      "Gagal menyimpan video: " + error.message;
   }
 };
       videoMessage.textContent =
