@@ -258,7 +258,7 @@ if (exportButton) {
         throw new Error("File video kosong.");
       }
 
-      constconst videoURL = URL.createObjectURL(videoBlob);
+      const videoURL = URL.createObjectURL(videoBlob);
 
 videoPreview.src = videoURL;
 videoPreview.style.display = "block";
