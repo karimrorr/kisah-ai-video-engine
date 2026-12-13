@@ -10,13 +10,19 @@ const result = document.querySelector("#result");
 
 const download = document.querySelector("#download");
 
+const WORKER_URL =
+
+  "https://kisah-ai-engine.gatoyo67.workers.dev";
+
 button.addEventListener("click", async () => {
 
   const prompt = promptInput.value.trim();
 
   if (!prompt) {
 
-    message.textContent = "Tulis deskripsi adegan terlebih dahulu.";
+    message.textContent =
+
+      "Tulis deskripsi adegan terlebih dahulu.";
 
     promptInput.focus();
 
@@ -28,37 +34,39 @@ button.addEventListener("click", async () => {
 
   button.textContent = "Sedang membuat gambar...";
 
-  message.textContent = "Menghubungi layanan gambar AI...";
+  message.textContent =
+
+    "Menghubungi layanan gambar AI. Mohon tunggu...";
 
   download.hidden = true;
 
   result.hidden = true;
 
-  let tahap = "Menghubungi Cloudflare Worker";
+  let tahap = "Memulai permintaan";
 
   try {
 
-    const response = await fetch(
+    tahap = "Menghubungi Cloudflare Worker";
 
-      "https://kisah-ai-engine.gatoyo67.workers.dev",
+    const response = await fetch(WORKER_URL, {
 
-      {
+      method: "POST",
 
-        method: "POST",
+      headers: {
 
-        headers: {
+        "Content-Type": "application/json"
 
-          "Content-Type": "application/json"
+      },
 
-        },
+      body: JSON.stringify({
 
-        body: JSON.stringify({ prompt })
+        prompt: prompt
 
-      }
+      })
 
-    );
+    });
 
-    tahap = "Membaca respons Cloudflare";
+    tahap = "Memeriksa respons server";
 
     if (!response.ok) {
 
@@ -66,25 +74,55 @@ button.addEventListener("click", async () => {
 
       throw new Error(
 
-        `HTTP ${response.status}: ${errorText.slice(0, 500)}`
+        "Server mengembalikan HTTP " +
+
+        response.status +
+
+        ": " +
+
+        errorText.slice(0, 400)
 
       );
 
     }
 
-    tahap = "Memeriksa data gambar";
+    tahap = "Menerima hasil gambar";
+
+    const contentType =
+
+      response.headers.get("content-type") || "";
+
+    if (!contentType.startsWith("image/")) {
+
+      const errorText = await response.text();
+
+      throw new Error(
+
+        "Server tidak mengirim gambar. Respons: " +
+
+        errorText.slice(0, 400)
+
+      );
+
+    }
 
     const blob = await response.blob();
 
-    if (!blob || blob.size === 0) {
+    if (blob.size === 0) {
 
-      throw new Error("Data gambar kosong.");
+      throw new Error("File gambar kosong.");
 
     }
 
     tahap = "Menampilkan gambar";
 
     const objectUrl = URL.createObjectURL(blob);
+
+    result.onload = () => {
+
+      URL.revokeObjectURL(objectUrl);
+
+    };
 
     result.src = objectUrl;
 
@@ -104,19 +142,33 @@ button.addEventListener("click", async () => {
 
       .replace(/^-|-$/g, "");
 
-    download.download = `${safeTitle || "kisah-ai-adegan"}.jpg`;
+    download.download =
+
+      (safeTitle || "kisah-ai-adegan") + ".jpg";
 
     download.hidden = false;
 
     message.textContent =
 
-      "Gambar berhasil dibuat. Kamu dapat mengunduh hasilnya.";
+      "Berhasil! Gambar sudah dibuat dan siap diunduh.";
 
   } catch (error) {
 
+    console.error("KISAH AI ERROR:", error);
+
     message.textContent =
 
-      `GAGAL pada tahap: ${tahap}. ${error.name}: ${error.message}`;
+      "GAGAL pada tahap: " +
+
+      tahap +
+
+      ". " +
+
+      error.name +
+
+      ": " +
+
+      error.message;
 
   } finally {
 
