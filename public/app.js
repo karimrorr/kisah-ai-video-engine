@@ -87,17 +87,22 @@ autoButton.addEventListener("click", async () => {
   scenesContainer.replaceChildren();
 
   const scenePrompts = [
-    "Opening scene: Establish the main characters and location. " + story,
-    "Second scene: Show the beginning of the main adventure. " + story,
-    "Third scene: Show the most exciting event in the story. " + story,
-    "Final scene: Show a beautiful and satisfying ending. " + story
+    "Scene 1 of 4. Establish the main characters and location. " + story,
+    "Scene 2 of 4. Show the beginning of the main adventure. " + story,
+    "Scene 3 of 4. Show the most exciting event. " + story,
+    "Scene 4 of 4. Show the final beautiful and satisfying ending. " + story
   ];
 
   try {
-    for (let i = 0; i < scenePrompts.length; i++) {
-      message.textContent = "Membuat gambar adegan " + (i + 1) + " dari 4...";
+    for (let i = 0; i < 4; i++) {
+      message.textContent =
+        "Sedang membuat adegan " + (i + 1) + " dari 4. Mohon tunggu...";
 
       const imageURL = await generateImage(scenePrompts[i]);
+
+      if (!imageURL) {
+        throw new Error("Gambar adegan " + (i + 1) + " kosong.");
+      }
 
       const card = document.createElement("div");
       card.style.marginTop = "24px";
@@ -108,12 +113,14 @@ autoButton.addEventListener("click", async () => {
       const image = document.createElement("img");
       image.src = imageURL;
       image.alt = "Gambar adegan " + (i + 1);
-      image.style.maxWidth = "100%";
+      image.style.width = "100%";
       image.style.borderRadius = "12px";
+      image.style.display = "block";
 
       const link = document.createElement("a");
       link.href = imageURL;
-      link.download = createFilename(titleInput.value) + "-adegan-" + (i + 1) + ".jpg";
+      link.download =
+        createFilename(titleInput.value) + "-adegan-" + (i + 1) + ".jpg";
       link.textContent = "Unduh adegan " + (i + 1);
       link.style.display = "block";
       link.style.color = "#55d6be";
@@ -123,9 +130,13 @@ autoButton.addEventListener("click", async () => {
       scenesContainer.appendChild(card);
     }
 
-    message.textContent = "Berhasil! Keempat gambar adegan sudah dibuat.";
+    message.textContent =
+      "Berhasil! Keempat gambar adegan sudah dibuat.";
+
   } catch (error) {
-    message.textContent = "Gagal membuat adegan: " + error.message;
+    message.textContent =
+      "Gagal membuat adegan: " + error.message;
+
   } finally {
     autoButton.disabled = false;
     button.disabled = false;
